@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Amino — Peptide Reconstitution & Dosage Calculator</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['Cinzel', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            onyx: '#111114',
+            graphite: '#18181c',
+            gold: {
+              light: '#f3e5ab',
+              DEFAULT: '#d4af37',
+              dark: '#aa8020',
+            }
+          },
+          boxShadow: {
+            'gold-glow': '0 0 30px -5px rgba(212, 175, 55, 0.22)',
+            'gold-sm': '0 0 15px -3px rgba(212, 175, 55, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+
+    /* Hide default number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Metallic Gold Gradients */
+    .gold-text {
+      background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #aa8020 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-bg {
+      background: linear-gradient(135deg, #e7c96b 0%, #d4af37 50%, #aa8020 100%);
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(22, 22, 26, 0.92) 0%, rgba(15, 15, 18, 0.96) 100%);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Liquid Fill Effects inside Syringe */
+    .liquid-gold {
+      background: linear-gradient(90deg, rgba(170, 128, 32, 0.85) 0%, rgba(212, 175, 55, 0.92) 45%, rgba(243, 229, 171, 0.98) 100%);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.55);
+    }
+    .liquid-crimson {
+      background: linear-gradient(90deg, rgba(185, 28, 28, 0.88) 0%, rgba(239, 68, 68, 0.95) 55%, rgba(252, 165, 165, 0.98) 100%);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-200 font-sans antialiased min-h-screen selection:bg-gold selection:text-obsidian">
+
+  <!-- Ambient Subtle Gold Radial Top Glow -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.09),transparent_70%)] z-0"></div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+
+    <!-- Luxury Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 mb-7 border-b border-zinc-800/90 gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Brand Emblem + Wordmark -->
+          <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-gold/10 border border-gold/30 shadow-gold-sm">
+            <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m18 2 4 4"/>
+              <path d="m17 7 3-3"/>
+              <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/>
+              <path d="m9 11 4 4"/>
+              <path d="m5 19-3 3"/>
+              <path d="m14 4 6 6"/>
+            </svg>
+            <span class="font-serif text-xs sm:text-sm font-bold tracking-[0.22em] text-gold-light uppercase">APEX AMINO</span>
+          </div>
+
+          <!-- Research Use Disclaimer Pill -->
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+            Research Use Only
+          </span>
+        </div>
+
+        <h1 class="font-serif text-xl sm:text-2xl lg:text-3xl font-bold tracking-wide text-white mt-2.5">
+          PEPTIDE RECONSTITUTION <span class="gold-text">&amp; DOSAGE CALCULATOR</span>
+        </h1>
+      </div>
+
+      <!-- Header Utility Controls -->
+      <div class="flex items-center gap-2.5 self-start md:self-end">
+        <button type="button" onclick="copyProtocol()"
+          class="px-4 py-2.5 rounded-xl bg-onyx hover:bg-graphite border border-gold/40 hover:border-gold text-xs font-semibold text-gold-light transition-all flex items-center gap-2 cursor-pointer shadow-gold-sm">
+          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          <span>Copy Protocol</span>
+        </button>
+        <button type="button" onclick="resetCalculator()"
+          class="px-3.5 py-2.5 rounded-xl bg-onyx hover:bg-graphite border border-zinc-800 hover:border-zinc-700 text-xs font-medium text-zinc-400 hover:text-white transition-all cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 12-Column Responsive Layout -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT COLUMN (7 Cols): Compound Selector & Reconstitution Inputs -->
+      <section class="lg:col-span-7 space-y-6">
+
+        <!-- STEP 1: Searchable Compound Catalog & Category Filter -->
+        <div class="glass-card border border-zinc-800/90 rounded-2xl p-5 sm:p-6 shadow-xl relative z-30">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <label class="text-xs font-mono uppercase tracking-wider text-gold font-semibold flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gold/15 border border-gold/30 text-gold flex items-center justify-center text-[11px] font-bold">1</span>
+              Select Research Compound
+            </label>
+            <span id="catalogCountBadge" class="text-[11px] font-mono text-zinc-400 bg-obsidian px-2.5 py-0.5 rounded-md border border-zinc-800">
+              114 Compounds
+            </span>
+          </div>
+
+          <!-- Horizontal Scrollable Category Filter Pills -->
+          <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto pb-2.5 mb-3.5 no-scrollbar">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Searchable Dropdown Combobox -->
+          <div class="relative" id="compoundCombobox">
+            <div class="relative flex items-center">
+              <svg class="w-4 h-4 text-gold/80 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input type="text" id="compoundSearchInput" autocomplete="off"
+                onfocus="openDropdown()" oninput="filterCompounds()"
+                placeholder="Search 110+ peptides (e.g. Semaglutide, BPC-157, Retatrutide, GLOW 70)..."
+                class="w-full bg-obsidian border border-zinc-800 focus:border-gold focus:ring-1 focus:ring-gold/50 rounded-xl pl-10 pr-20 py-3 text-sm font-medium text-white placeholder-zinc-500 outline-none transition-all">
+              
+              <!-- Clear / Toggle Dropdown Controls -->
+              <div class="absolute right-2.5 flex items-center gap-1">
+                <button type="button" id="clearSearchBtn" onclick="clearSearch()" title="Clear search"
+                  class="hidden p-1.5 text-zinc-500 hover:text-white rounded-lg transition-colors cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+                <button type="button" onclick="toggleDropdown()" title="Browse compounds"
+                  class="p-1.5 text-gold hover:bg-gold/10 rounded-lg transition-colors cursor-pointer">
+                  <svg id="dropdownChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dropdown Results List -->
+            <div id="compoundDropdownList"
+              class="hidden absolute left-0 right-0 mt-2 max-h-72 overflow-y-auto bg-onyx border border-gold/40 rounded-xl shadow-2xl z-50 divide-y divide-zinc-800/70">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Active Selected Compound Banner -->
+          <div id="selectedCompoundBanner" class="mt-3.5 flex flex-wrap items-center justify-between gap-2 bg-obsidian/90 border border-gold/25 rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-gold shrink-0"></span>
+              <div class="truncate">
+                <span id="activeCompoundName" class="text-xs sm:text-sm font-semibold text-white">BPC-157</span>
+                <span id="activeCompoundNote" class="text-[11px] text-zinc-400 ml-2 hidden sm:inline">Healing &amp; Recovery</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="activeCompoundUnitTag" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-gold/15 text-gold border border-gold/30">
+                mg / mcg
+              </span>
+              <button type="button" onclick="clearSelectedCompound()" class="text-[11px] text-zinc-500 hover:text-zinc-300 underline cursor-pointer">
+                Custom
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Syringe Capacity Selector -->
+        <div class="glass-card border border-zinc-800/90 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-3.5">
+            <label class="text-xs font-mono uppercase tracking-wider text-gold font-semibold flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gold/15 border border-gold/30 text-gold flex items-center justify-center text-[11px] font-bold">2</span>
+              Insulin Syringe Capacity
+            </label>
+            <span class="text-xs font-mono text-zinc-400">U-100 Standard (1mL = 100 IU)</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <!-- 0.3 mL -->
+            <button type="button" onclick="setSyringe(0.3)" data-syringe="0.3"
+              class="syringe-card flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-xl border transition-all duration-200 cursor-pointer bg-obsidian border-zinc-800 hover:border-gold/40">
+              <span class="text-base sm:text-lg font-bold font-mono text-white">0.3 mL</span>
+              <span class="text-xs text-zinc-400 mt-0.5 font-medium">30 Units (IU)</span>
+              <span class="text-[10px] text-zinc-500 mt-1 hidden sm:inline">Micro-Precision</span>
+            </button>
+
+            <!-- 0.5 mL -->
+            <button type="button" onclick="setSyringe(0.5)" data-syringe="0.5"
+              class="syringe-card flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-xl border transition-all duration-200 cursor-pointer bg-obsidian border-zinc-800 hover:border-gold/40">
+              <span class="text-base sm:text-lg font-bold font-mono text-white">0.5 mL</span>
+              <span class="text-xs text-zinc-400 mt-0.5 font-medium">50 Units (IU)</span>
+              <span class="text-[10px] text-zinc-500 mt-1 hidden sm:inline">Mid-Volume</span>
+            </button>
+
+            <!-- 1.0 mL (Default Active) -->
+            <button type="button" onclick="setSyringe(1.0)" data-syringe="1.0"
+              class="syringe-card flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-xl border transition-all duration-200 cursor-pointer bg-gold/10 border-gold shadow-gold-sm">
+              <span class="text-base sm:text-lg font-bold font-mono text-gold">1.0 mL</span>
+              <span class="text-xs text-gold-light mt-0.5 font-medium">100 Units (IU)</span>
+              <span class="text-[10px] text-gold/75 mt-1 hidden sm:inline">Full Barrel</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3 & 4: Vial Strength & Bacteriostatic Water Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- STEP 3: Vial Strength Input -->
+          <div class="glass-card border border-zinc-800/90 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <label for="vialStrengthInput" class="text-xs font-mono uppercase tracking-wider text-gold font-semibold flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full bg-gold/15 border border-gold/30 text-gold flex items-center justify-center text-[11px] font-bold">3</span>
+                  Vial Strength
+                </label>
+                <span id="vialTotalSubBadge" class="text-[11px] font-mono text-zinc-400">
+                  5,000 mcg
+                </span>
+              </div>
+
+              <div class="relative flex items-center">
+                <input type="number" id="vialStrengthInput" value="5" min="0.01" step="any" oninput="onManualInput()"
+                  class="w-full bg-obsidian border border-zinc-800 focus:border-gold focus:ring-1 focus:ring-gold/50 rounded-xl px-4 py-3 text-xl font-mono font-bold text-white outline-none transition-all pr-16"
+                  placeholder="5">
+                <span id="vialUnitBadge" class="absolute right-3.5 text-xs font-mono font-bold uppercase text-gold bg-gold/10 px-2.5 py-1 rounded-md border border-gold/25">
+                  mg
+                </span>
+              </div>
+            </div>
+
+            <!-- Dynamic Compound Vial Presets -->
+            <div class="mt-4">
+              <span id="vialPresetLabel" class="text-[11px] text-zinc-500 block mb-2">BPC-157 Vial Strengths:</span>
+              <div id="vialPresetsContainer" class="flex flex-wrap gap-1.5">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: Bacteriostatic Water Added -->
+          <div class="glass-card border border-zinc-800/90 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <label for="waterMlInput" class="text-xs font-mono uppercase tracking-wider text-gold font-semibold flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full bg-gold/15 border border-gold/30 text-gold flex items-center justify-center text-[11px] font-bold">4</span>
+                  BAC Water Added
+                </label>
+                <span class="text-[11px] font-mono text-zinc-400">Diluent</span>
+              </div>
+
+              <div class="relative flex items-center">
+                <input type="number" id="waterMlInput" value="2" min="0.1" step="any" oninput="onManualInput()"
+                  class="w-full bg-obsidian border border-zinc-800 focus:border-gold focus:ring-1 focus:ring-gold/50 rounded-xl px-4 py-3 text-xl font-mono font-bold text-white outline-none transition-all pr-16"
+                  placeholder="2">
+                <span class="absolute right-3.5 text-xs font-mono font-bold text-gold bg-gold/10 px-2.5 py-1 rounded-md border border-gold/25">
+                  mL
+                </span>
+              </div>
+            </div>
+
+            <!-- Quick Water Presets -->
+            <div class="mt-4">
+              <span class="text-[11px] text-zinc-500 block mb-2">Quick Diluent Presets:</span>
+              <div id="waterPresetsContainer" class="flex flex-wrap gap-1.5">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: Desired Target Dose Input with mcg / mg / IU Toggle -->
+        <div class="glass-card border border-zinc-800/90 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+            <label for="doseInput" class="text-xs font-mono uppercase tracking-wider text-gold font-semibold flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gold/15 border border-gold/30 text-gold flex items-center justify-center text-[11px] font-bold">5</span>
+              Desired Target Dose
+            </label>
+
+            <!-- Unit Toggle Switch (mcg / mg for mass compounds, or IU badge for IU vials) -->
+            <div id="doseUnitToggleWrapper" class="inline-flex items-center bg-obsidian p-1 rounded-xl border border-zinc-800">
+              <button type="button" id="btnUnitMcg" onclick="switchDoseUnit('mcg')"
+                class="px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer bg-gold text-obsidian shadow-sm">
+                mcg
+              </button>
+              <button type="button" id="btnUnitMg" onclick="switchDoseUnit('mg')"
+                class="px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer text-zinc-400 hover:text-white">
+                mg
+              </button>
+            </div>
+
+            <div id="doseUnitIuIndicator" class="hidden px-3 py-1 rounded-lg bg-gold/15 border border-gold/30 text-xs font-mono font-bold text-gold">
+              IU Mode (International Units)
+            </div>
+          </div>
+
+          <div class="relative flex items-center">
+            <input type="number" id="doseInput" value="250" min="0.0001" step="any" oninput="onManualInput()"
+              class="w-full bg-obsidian border border-zinc-800 focus:border-gold focus:ring-1 focus:ring-gold/50 rounded-xl px-4 py-3.5 text-xl font-mono font-bold text-white outline-none transition-all pr-20"
+              placeholder="250">
+            <span id="doseInputUnitBadge" class="absolute right-4 text-xs font-mono font-bold text-gold bg-gold/10 px-2.5 py-1 rounded-md border border-gold/25">
+              mcg
+            </span>
+          </div>
+
+          <!-- Quick Dose Preset Buttons -->
+          <div class="mt-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span id="dosePresetHintLabel" class="text-[11px] text-zinc-500">Quick Dose Presets (mcg):</span>
+              <span id="doseConversionHint" class="text-[11px] font-mono text-zinc-400">= 0.25 mg</span>
+            </div>
+            <div id="dosePresetsContainer" class="flex flex-wrap gap-1.5">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN (5 Cols): Sticky Live Visualizer & Precision Readout -->
+      <section class="lg:col-span-5 lg:sticky lg:top-6 space-y-5">
+
+        <!-- Overflow Warning Banner (Hidden when valid) -->
+        <div id="overflowAlert" class="hidden rounded-2xl bg-red-950/75 border border-red-500/70 p-4 sm:p-5 shadow-xl backdrop-blur-md">
+          <div class="flex items-start gap-3">
+            <div class="p-2 rounded-xl bg-red-500/20 text-red-400 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="text-sm font-bold text-red-300">Syringe Barrel Capacity Exceeded</h3>
+              <p id="overflowText" class="text-xs text-red-200/90 mt-1 leading-relaxed"></p>
+              <button type="button" id="upgradeSyringeBtn" onclick="applySuggestedSyringe()"
+                class="mt-3 px-3.5 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
+                <span id="upgradeSyringeBtnLabel">Switch to 1.0 mL Syringe</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Readout & Animated Syringe Card -->
+        <div class="glass-card border border-gold/45 rounded-2xl p-6 sm:p-7 shadow-gold-glow relative overflow-hidden">
+          <!-- Top Brushed Gold Bar -->
+          <div class="absolute top-0 inset-x-0 h-1 gold-bg"></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono uppercase tracking-[0.2em] text-gold font-semibold">Draw Volume Readout</span>
+            <span id="syringeSummaryBadge" class="text-[11px] font-mono bg-gold/15 text-gold-light px-2.5 py-0.5 rounded-full border border-gold/30">
+              1.0 mL (100 IU)
+            </span>
+          </div>
+
+          <!-- Prominent Digital Syringe Units Readout -->
+          <div class="mt-4 mb-6 flex items-baseline gap-3">
+            <span id="outUnits" class="text-5xl sm:text-6xl font-mono font-bold tracking-tight gold-text">
+              10.0
+            </span>
+            <div class="flex flex-col">
+              <span class="text-lg sm:text-xl font-bold text-white leading-tight">Units (IU)</span>
+              <span class="text-xs text-zinc-400">draw on insulin syringe</span>
+            </div>
+          </div>
+
+          <!-- High-Precision Horizontal Syringe Visualizer -->
+          <div class="bg-obsidian border border-zinc-800/90 rounded-xl p-4 sm:p-5 mb-6">
+            <div class="flex items-center justify-between text-xs mb-3">
+              <span class="text-zinc-400 font-medium">Barrel Fill Indicator</span>
+              <span id="outFillPct" class="font-mono text-gold font-semibold">10% filled</span>
+            </div>
+
+            <!-- Syringe Graphic Assembly -->
+            <div class="relative select-none pt-1 pb-1">
+              <div class="flex items-center w-full">
+                <!-- Needle + Hub (Left) -->
+                <div class="flex items-center shrink-0">
+                  <div class="w-5 sm:w-7 h-[2px] bg-gradient-to-r from-zinc-500 to-zinc-200 rounded-l-full"></div>
+                  <div class="w-2.5 h-4 bg-zinc-700 border border-zinc-600 rounded-l-sm"></div>
+                  <div class="w-2 h-6 bg-zinc-800 border-y border-l border-zinc-600 rounded-l"></div>
+                </div>
+
+                <!-- Transparent Graduated Barrel -->
+                <div class="relative flex-1 h-14 bg-zinc-900/95 border-2 border-zinc-700 rounded-r-md overflow-hidden shadow-inner">
+                  <!-- Animated Gold/Crimson Liquid Column -->
+                  <div id="visualLiquidBar"
+                    class="absolute inset-y-0 left-0 liquid-gold transition-all duration-500 ease-out"
+                    style="width: 10%;">
+                  </div>
+
+                  <!-- Rubber Plunger Stopper Gasket -->
+                  <div id="visualPlungerStopper"
+                    class="absolute inset-y-0 w-2 bg-zinc-950 border-x border-zinc-400 transition-all duration-500 ease-out z-10"
+                    style="left: calc(10% - 4px);">
+                  </div>
+
+                  <!-- Dynamic Precision Tick Marks Overlay -->
+                  <div id="visualTickMarks" class="absolute inset-0 z-20 pointer-events-none"></div>
+                </div>
+
+                <!-- Barrel Finger Flange -->
+                <div class="w-2 h-20 bg-zinc-700 border border-zinc-600 rounded-sm shrink-0"></div>
+
+                <!-- Plunger Stem & Thumb Rest (Right) -->
+                <div class="w-4 sm:w-6 h-3 bg-zinc-800 border-y border-zinc-700 shrink-0"></div>
+                <div class="w-1.5 h-9 bg-zinc-700 border border-zinc-600 rounded-r-sm shrink-0"></div>
+              </div>
+
+              <!-- Scale Numbers Below Barrel -->
+              <div id="visualScaleLabels" class="relative h-5 mt-1.5 ml-9 sm:ml-11 mr-7 sm:mr-9 text-[10px] font-mono text-zinc-400"></div>
+            </div>
+          </div>
+
+          <!-- 4 Analytical Metrics Cards -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-3.5">
+            <div class="bg-obsidian/90 border border-zinc-800/80 rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block">Volume to Draw</span>
+              <span id="outVolumeMl" class="text-base sm:text-lg font-mono font-bold text-white mt-1 block">0.100 mL</span>
+            </div>
+
+            <div class="bg-obsidian/90 border border-zinc-800/80 rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block">Doses per Vial</span>
+              <span id="outTotalDoses" class="text-base sm:text-lg font-mono font-bold text-gold mt-1 block">20.0 doses</span>
+            </div>
+
+            <div class="bg-obsidian/90 border border-zinc-800/80 rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block">Concentration</span>
+              <span id="outConcPrimary" class="text-sm sm:text-base font-mono font-semibold text-zinc-200 mt-1 block">2.50 mg/mL</span>
+            </div>
+
+            <div class="bg-obsidian/90 border border-zinc-800/80 rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block">Micro-Conc.</span>
+              <span id="outConcSecondary" class="text-sm sm:text-base font-mono font-semibold text-zinc-200 mt-1 block">2,500 mcg/mL</span>
+            </div>
+          </div>
+
+          <!-- Calculation Equation Footer -->
+          <div class="mt-5 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+            <span>Equation: <code class="font-mono text-zinc-300">(Dose ÷ Vial) × BAC × 100</code></span>
+            <span id="outFormulaStep" class="font-mono text-gold">250mcg ÷ 2,500mcg/mL</span>
+          </div>
+        </div>
+
+        <!-- Laboratory Reference Footnote -->
+        <p class="text-[11px] text-zinc-500 leading-relaxed px-1">
+          * Standard U-100 insulin syringe calibration (<span class="font-mono text-zinc-400">1.00 mL = 100 IU</span>). For educational and laboratory reconstitution reference only.
+        </p>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Clipboard Confirmation Toast -->
+  <div id="copyToast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-onyx border border-gold text-white px-4 py-3 rounded-xl shadow-gold-glow flex items-center gap-2.5 text-xs font-medium">
+      <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>
+      <span>Apex Amino protocol copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Application Logic & Complete 114-Compound Catalog -->
+  <script>
+    // Complete Apex Amino Compound Catalog
+    const COMPOUND_CATALOG = [
+      // GLP-1 & Metabolic
+      { name: 'Semaglutide', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [2, 5, 10, 15, 20, 30, 40, 50, 60, 100, 120], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'Retatrutide', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 80, 100], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Tirzepatide', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 80, 100], defaultStrength: 10, defaultDose: 2.5, defaultDoseUnit: 'mg' },
+      { name: 'Cagrilintide', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [2, 5, 10], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'Survodutide', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [2, 5, 10], defaultStrength: 5, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Mazdutide', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [5, 10], defaultStrength: 5, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Eloralintide', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [5, 10], defaultStrength: 5, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Liraglutide', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [5, 10, 30], defaultStrength: 10, defaultDose: 600, defaultDoseUnit: 'mcg' },
+      { name: 'Bioglutide', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'AOD9604', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [2, 5, 10, 15, 20], defaultStrength: 5, defaultDose: 300, defaultDoseUnit: 'mcg' },
+      { name: 'Adipotide / FTPP', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [2, 5, 10], defaultStrength: 5, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: '5-amino-1MQ', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [5, 10, 50], defaultStrength: 50, defaultDose: 5, defaultDoseUnit: 'mg' },
+      { name: 'AICAR', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [50, 100], defaultStrength: 50, defaultDose: 10, defaultDoseUnit: 'mg' },
+      { name: 'MOTS-c', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [10, 15, 20, 40], defaultStrength: 10, defaultDose: 5, defaultDoseUnit: 'mg' },
+      { name: 'SLU-PP-332', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [5, 10, 20, 40], defaultStrength: 10, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'Tesofensine', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'BAM', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [5, 10, 20], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'L-Carnitine', category: 'GLP-1 & Metabolic', unit: 'mg', strengths: [400, 600, 1200], defaultStrength: 600, defaultDose: 200, defaultDoseUnit: 'mg' },
+
+      // Healing & Recovery
+      { name: 'BPC-157', category: 'Healing & Recovery', unit: 'mg', strengths: [2, 5, 10, 20, 30, 50], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'TB-500 (Thymosin B4 Acetate)', category: 'Healing & Recovery', unit: 'mg', strengths: [5, 10, 20, 50], defaultStrength: 5, defaultDose: 2.5, defaultDoseUnit: 'mg' },
+      { name: 'TB-500 FRAG', category: 'Healing & Recovery', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Frag 17-23', category: 'Healing & Recovery', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'GHK-Cu', category: 'Healing & Recovery', unit: 'mg', strengths: [50, 100], defaultStrength: 50, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'AHK-Cu', category: 'Healing & Recovery', unit: 'mg', strengths: [20, 50, 100], defaultStrength: 50, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'KPV', category: 'Healing & Recovery', unit: 'mg', strengths: [5, 10, 20], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'LL-37', category: 'Healing & Recovery', unit: 'mg', strengths: [5], defaultStrength: 5, defaultDose: 100, defaultDoseUnit: 'mcg' },
+      { name: 'Thymosin Alpha-1', category: 'Healing & Recovery', unit: 'mg', strengths: [2, 5, 10], defaultStrength: 5, defaultDose: 1.5, defaultDoseUnit: 'mg' },
+      { name: 'Thymalin', category: 'Healing & Recovery', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Larazotide / AT-1001', category: 'Healing & Recovery', unit: 'mg', strengths: [20, 25, 30, 35, 40, 45, 50], defaultStrength: 20, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'ARA-290 (Cibinetide)', category: 'Healing & Recovery', unit: 'mg', strengths: [10, 16], defaultStrength: 16, defaultDose: 4, defaultDoseUnit: 'mg' },
+      { name: 'B7-33', category: 'Healing & Recovery', unit: 'mg', strengths: [2, 10], defaultStrength: 10, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'ACE-031', category: 'Healing & Recovery', unit: 'mg', strengths: [1, 5], defaultStrength: 1, defaultDose: 100, defaultDoseUnit: 'mcg' },
+      { name: 'Follistatin-344', category: 'Healing & Recovery', unit: 'mg', strengths: [1], defaultStrength: 1, defaultDose: 100, defaultDoseUnit: 'mcg' },
+      { name: 'GDF-8', category: 'Healing & Recovery', unit: 'mg', strengths: [1], defaultStrength: 1, defaultDose: 100, defaultDoseUnit: 'mcg' },
+
+      // Growth Hormone & Secretagogues
+      { name: 'Tesamorelin', category: 'Growth Hormone', unit: 'mg', strengths: [2, 5, 10, 20, 40], defaultStrength: 5, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Ipamorelin', category: 'Growth Hormone', unit: 'mg', strengths: [5, 10, 20], defaultStrength: 5, defaultDose: 200, defaultDoseUnit: 'mcg' },
+      { name: 'CJC-1295 (without DAC)', category: 'Growth Hormone', unit: 'mg', strengths: [2, 5, 10], defaultStrength: 5, defaultDose: 100, defaultDoseUnit: 'mcg' },
+      { name: 'CJC-1295 (with DAC)', category: 'Growth Hormone', unit: 'mg', strengths: [2, 5, 10], defaultStrength: 5, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Sermorelin', category: 'Growth Hormone', unit: 'mg', strengths: [2, 5, 10], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'GHRP-2 Acetate', category: 'Growth Hormone', unit: 'mg', strengths: [5, 10, 15], defaultStrength: 5, defaultDose: 150, defaultDoseUnit: 'mcg' },
+      { name: 'GHRP-6 Acetate', category: 'Growth Hormone', unit: 'mg', strengths: [5, 10], defaultStrength: 5, defaultDose: 150, defaultDoseUnit: 'mcg' },
+      { name: 'HGH Fragment 176-191 (mg)', category: 'Growth Hormone', unit: 'mg', strengths: [1, 2, 5, 10, 12, 15], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'HGH Fragment 176-191 (IU)', category: 'Growth Hormone', unit: 'iu', strengths: [24, 36], defaultStrength: 24, defaultDose: 2, defaultDoseUnit: 'iu' },
+      { name: 'Somatropin (rHGH)', category: 'Growth Hormone', unit: 'iu', strengths: [10, 12], defaultStrength: 10, defaultDose: 2, defaultDoseUnit: 'iu' },
+      { name: 'IGF-1 LR3', category: 'Growth Hormone', unit: 'mg', strengths: [0.1, 1, 2, 5], defaultStrength: 1, defaultDose: 50, defaultDoseUnit: 'mcg' },
+      { name: 'Alarelin', category: 'Growth Hormone', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 250, defaultDoseUnit: 'mcg' },
+
+      // Nootropics & Neuro
+      { name: 'Semax', category: 'Nootropics & Neuro', unit: 'mg', strengths: [5, 10], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'NA Semax Amidate', category: 'Nootropics & Neuro', unit: 'mg', strengths: [30], defaultStrength: 30, defaultDose: 300, defaultDoseUnit: 'mcg' },
+      { name: 'Selank', category: 'Nootropics & Neuro', unit: 'mg', strengths: [5, 10], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'NA Selank Amidate', category: 'Nootropics & Neuro', unit: 'mg', strengths: [30], defaultStrength: 30, defaultDose: 300, defaultDoseUnit: 'mcg' },
+      { name: 'Adamax', category: 'Nootropics & Neuro', unit: 'mg', strengths: [5, 10], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'Dihexa', category: 'Nootropics & Neuro', unit: 'mg', strengths: [5, 10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'DSIP', category: 'Nootropics & Neuro', unit: 'mg', strengths: [2, 5, 10, 15, 20], defaultStrength: 5, defaultDose: 200, defaultDoseUnit: 'mcg' },
+      { name: 'P21 (P021)', category: 'Nootropics & Neuro', unit: 'mg', strengths: [5, 10], defaultStrength: 5, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Cerebrolysin', category: 'Nootropics & Neuro', unit: 'mg', strengths: [10, 40, 60], defaultStrength: 40, defaultDose: 5, defaultDoseUnit: 'mg' },
+      { name: 'Cortagen', category: 'Nootropics & Neuro', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Pinealon', category: 'Nootropics & Neuro', unit: 'mg', strengths: [5, 10, 20], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Dermorphin', category: 'Nootropics & Neuro', unit: 'mg', strengths: [2, 5, 10, 20], defaultStrength: 5, defaultDose: 200, defaultDoseUnit: 'mcg' },
+      { name: 'Beta-Casomorphin 10', category: 'Nootropics & Neuro', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'PT-141 (Bremelanotide)', category: 'Nootropics & Neuro', unit: 'mg', strengths: [5, 10], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Kisspeptin-10', category: 'Nootropics & Neuro', unit: 'mg', strengths: [5, 10], defaultStrength: 5, defaultDose: 100, defaultDoseUnit: 'mcg' },
+      { name: 'Melanotan I', category: 'Nootropics & Neuro', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'MT-2 (Melanotan 2)', category: 'Nootropics & Neuro', unit: 'mg', strengths: [5, 10], defaultStrength: 10, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'Oxytocin / Melatonin', category: 'Nootropics & Neuro', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 250, defaultDoseUnit: 'mcg' },
+
+      // Longevity & Bioregulators
+      { name: 'NAD+', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [100, 300, 500, 1000], defaultStrength: 500, defaultDose: 50, defaultDoseUnit: 'mg' },
+      { name: 'SS-31 (Elamipretide)', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [5, 10, 20, 50], defaultStrength: 10, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Epitalon', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10, 50], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'N-Acetyl Epitalon Amidate', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [5], defaultStrength: 5, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'FOXO4-DRI', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [2, 5, 10], defaultStrength: 10, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Humanin', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Klotho KP', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [5, 10, 20], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Glutathione', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [400, 600, 1500], defaultStrength: 600, defaultDose: 100, defaultDoseUnit: 'mg' },
+      { name: 'Bronchogen', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Cardiogen', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10, 20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Cartalax', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10, 20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Chonluten', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Crystagen', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10, 20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Livagen', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Pancragen', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'VIP (Vasoactive Intestinal Peptide)', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [5, 10], defaultStrength: 5, defaultDose: 100, defaultDoseUnit: 'mcg' },
+      { name: 'Fullerene C60', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'GW-0742', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Retrocyclin-10', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Aprotinin', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'ACTH 1-39', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [5], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'Alprostadil', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'CBL-514', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'CT-20', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'SHB', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [1, 5], defaultStrength: 5, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'PTD-DBM', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [1], defaultStrength: 1, defaultDose: 100, defaultDoseUnit: 'mcg' },
+      { name: 'Snap-8', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10, 100], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Acetyl Hexapeptide-8', category: 'Longevity & Bioregulators', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Botulinum Toxin', category: 'Longevity & Bioregulators', unit: 'iu', strengths: [100, 150, 200], defaultStrength: 100, defaultDose: 4, defaultDoseUnit: 'iu' },
+      { name: 'EPO (Erythropoietin)', category: 'Longevity & Bioregulators', unit: 'iu', strengths: [3000], defaultStrength: 3000, defaultDose: 500, defaultDoseUnit: 'iu' },
+
+      // Blends & Wellness
+      { name: 'GLOW 70 (TB 10mg + BPC 10mg + GHK-Cu 50mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [70], defaultStrength: 70, defaultDose: 2.5, defaultDoseUnit: 'mg' },
+      { name: 'KLOW 80 (BPC 10mg + GHK-Cu 50mg + TB 10mg + KPV 10mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [80], defaultStrength: 80, defaultDose: 3, defaultDoseUnit: 'mg' },
+      { name: 'BPC-157 5mg + TB-500 5mg (10mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'BPC-157 10mg + TB-500 10mg (20mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'BPC-157 15mg + TB-500 15mg (30mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [30], defaultStrength: 30, defaultDose: 1.5, defaultDoseUnit: 'mg' },
+      { name: 'CJC-1295 no DAC 5mg + Ipamorelin 5mg', category: 'Blends & Wellness', unit: 'mg', strengths: [10, 20], defaultStrength: 10, defaultDose: 250, defaultDoseUnit: 'mcg' },
+      { name: 'Tesamorelin 5mg + Ipamorelin 5mg (10mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Tesamorelin 10mg + Ipamorelin 5mg (15mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [15], defaultStrength: 15, defaultDose: 1.5, defaultDoseUnit: 'mg' },
+      { name: 'GHK-Cu 50mg + KPV 10mg (60mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [60], defaultStrength: 60, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'GHK-Cu 50mg + KPV 50mg (100mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [100], defaultStrength: 100, defaultDose: 3, defaultDoseUnit: 'mg' },
+      { name: 'GHK-Cu 100mg + KPV 20mg (120mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [120], defaultStrength: 120, defaultDose: 3, defaultDoseUnit: 'mg' },
+      { name: 'Cagrisema (Cagri 2.5mg + Sema 2.5mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [5], defaultStrength: 5, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Cagrisema (Cagri 5mg + Sema 5mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Cagrisema (Cagri 10mg + Sema 10mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [20], defaultStrength: 20, defaultDose: 2, defaultDoseUnit: 'mg' },
+      { name: 'Retatrutide 5mg + Cagrilintide 5mg (10mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' },
+      { name: 'Retatrutide 20mg + Tirzepatide 40mg (60mg)', category: 'Blends & Wellness', unit: 'mg', strengths: [60], defaultStrength: 60, defaultDose: 3, defaultDoseUnit: 'mg' },
+      { name: 'Super Human Blend 865', category: 'Blends & Wellness', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 500, defaultDoseUnit: 'mcg' },
+      { name: 'Health Hair Blend', category: 'Blends & Wellness', unit: 'mg', strengths: [100, 150], defaultStrength: 100, defaultDose: 5, defaultDoseUnit: 'mg' },
+      { name: 'Relaxation PM', category: 'Blends & Wellness', unit: 'mg', strengths: [226], defaultStrength: 226, defaultDose: 10, defaultDoseUnit: 'mg' },
+      { name: 'Vitamin B-12', category: 'Blends & Wellness', unit: 'mg', strengths: [10], defaultStrength: 10, defaultDose: 1, defaultDoseUnit: 'mg' }
+    ];
+
+    const CATEGORIES = [
+      'All',
+      'GLP-1 & Metabolic',
+      'Healing & Recovery',
+      'Growth Hormone',
+      'Nootropics & Neuro',
+      'Longevity & Bioregulators',
+      'Blends & Wellness'
+    ];
+
+    const STANDARD_VIAL_PRESETS = [2, 5, 10, 15, 20, 30, 50, 100];
+    const WATER_PRESETS = [1, 2, 2.5, 3, 5, 10];
+    const DOSE_PRESETS_MCG = [50, 100, 250, 500, 750, 1000];
+    const DOSE_PRESETS_MG = [0.25, 0.5, 1, 2.5, 5, 10];
+    const DOSE_PRESETS_IU = [1, 2, 4, 5, 10, 25, 50];
+
+    // Calculator State
+    const state = {
+      activeCategory: 'All',
+      searchQuery: '',
+      selectedCompound: COMPOUND_CATALOG.find(c => c.name === 'BPC-157'),
+      syringeMl: 1.0,
+      vialStrength: 5,
+      vialUnit: 'mg',      // 'mg' or 'iu'
+      waterMl: 2,
+      doseValue: 250,
+      doseUnit: 'mcg',     // 'mcg', 'mg', or 'iu'
+      suggestedSyringe: null
+    };
+
+    // Initialize Application
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('catalogCountBadge').textContent = `${COMPOUND_CATALOG.length} Compounds`;
+      renderCategoryTabs();
+      renderDropdownList();
+      syncCompoundUI();
+      renderSyringeTicks();
+      calculate();
+
+      // Close dropdown when clicking outside combobox
+      document.addEventListener('click', (e) => {
+        const combobox = document.getElementById('compoundCombobox');
+        if (!combobox.contains(e.target)) {
+          closeDropdown();
+        }
+      });
+    });
+
+    // Render Category Pills
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCategory === cat;
+        return `
+          <button type="button" onclick="selectCategory('${cat}')"
+            class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer border ${
+              active
+                ? 'bg-gold text-obsidian border-gold font-bold shadow-sm'
+                : 'bg-obsidian text-zinc-400 border-zinc-800 hover:border-zinc-600 hover:text-zinc-200'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(category) {
+      state.activeCategory = category;
+      renderCategoryTabs();
+      renderDropdownList();
+      openDropdown();
+    }
+
+    // Dropdown Controls
+    function openDropdown() {
+      document.getElementById('compoundDropdownList').classList.remove('hidden');
+      document.getElementById('dropdownChevron').classList.add('rotate-180');
+      renderDropdownList();
+    }
+
+    function closeDropdown() {
+      document.getElementById('compoundDropdownList').classList.add('hidden');
+      document.getElementById('dropdownChevron').classList.remove('rotate-180');
+    }
+
+    function toggleDropdown() {
+      const list = document.getElementById('compoundDropdownList');
+      if (list.classList.contains('hidden')) {
+        openDropdown();
+      } else {
+        closeDropdown();
+      }
+    }
+
+    function filterCompounds() {
+      const val = document.getElementById('compoundSearchInput').value;
+      state.searchQuery = val.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', val.length === 0);
+      openDropdown();
+    }
+
+    function clearSearch() {
+      document.getElementById('compoundSearchInput').value = '';
+      state.searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderDropdownList();
+      openDropdown();
+    }
+
+    // Render Filtered Compounds in Dropdown
+    function renderDropdownList() {
+      const listEl = document.getElementById('compoundDropdownList');
+      const filtered = COMPOUND_CATALOG.filter(item => {
+        const matchesCategory = state.activeCategory === 'All' || item.category === state.activeCategory;
+        const matchesQuery = !state.searchQuery ||
+          item.name.toLowerCase().includes(state.searchQuery) ||
+          item.category.toLowerCase().includes(state.searchQuery);
+        return matchesCategory && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-4 text-center text-xs text-zinc-400">
+            No matching compounds found. You can enter custom vial strength &amp; dose values below.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(comp => {
+        const isSelected = state.selectedCompound && state.selectedCompound.name === comp.name;
+        const strengthsPreview = comp.strengths.slice(0, 5).map(s => `${s}${comp.unit}`).join(', ') +
+          (comp.strengths.length > 5 ? ` +${comp.strengths.length - 5} more` : '');
+
+        return `
+          <button type="button" onclick="selectCompound('${comp.name.replace(/'/g, "\\'")}')"
+            class="w-full text-left px-4 py-3 hover:bg-gold/10 transition-colors flex items-center justify-between gap-3 cursor-pointer ${
+              isSelected ? 'bg-gold/15' : ''
+            }">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-semibold ${isSelected ? 'text-gold-light' : 'text-white'} truncate">
+                ${comp.name}
+              </div>
+              <div class="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-2">
+                <span class="text-gold/80">${comp.category}</span>
+                <span>•</span>
+                <span class="font-mono text-zinc-500 truncate">${strengthsPreview}</span>
+              </div>
+            </div>
+            <span class="shrink-0 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-obsidian border border-zinc-800 text-zinc-300">
+              ${comp.unit}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Select a Compound from Catalog
+    function selectCompound(compoundName) {
+      const found = COMPOUND_CATALOG.find(c => c.name === compoundName);
+      if (!found) return;
+
+      state.selectedCompound = found;
+      state.vialUnit = found.unit;
+      state.vialStrength = found.defaultStrength;
+      state.doseValue = found.defaultDose;
+      state.doseUnit = found.defaultDoseUnit;
+
+      document.getElementById('compoundSearchInput').value = found.name;
+      document.getElementById('clearSearchBtn').classList.remove('hidden');
+      document.getElementById('vialStrengthInput').value = state.vialStrength;
+      document.getElementById('doseInput').value = state.doseValue;
+
+      closeDropdown();
+      syncCompoundUI();
+      calculate();
+    }
+
+    // Clear Compound Selection for Custom Entry
+    function clearSelectedCompound() {
+      state.selectedCompound = null;
+      state.vialUnit = 'mg';
+      if (state.doseUnit === 'iu') {
+        state.doseUnit = 'mcg';
+      }
+      document.getElementById('compoundSearchInput').value = '';
+      state.searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      syncCompoundUI();
+      calculate();
+    }
+
+    // Synchronize UI Badges, Unit Modes, and Preset Pills
+    function syncCompoundUI() {
+      const comp = state.selectedCompound;
+
+      // Active Compound Banner
+      if (comp) {
+        document.getElementById('activeCompoundName').textContent = comp.name;
+        document.getElementById('activeCompoundNote').textContent = comp.category;
+        document.getElementById('activeCompoundUnitTag').textContent = comp.unit === 'iu' ? 'IU VIAL' : 'mg / mcg';
+        document.getElementById('vialPresetLabel').textContent = `${comp.name.split(' (')[0]} Vial Sizes:`;
+      } else {
+        document.getElementById('activeCompoundName').textContent = 'Custom Compound Entry';
+        document.getElementById('activeCompoundNote').textContent = 'Manual Reconstitution';
+        document.getElementById('activeCompoundUnitTag').textContent = 'mg / mcg';
+        document.getElementById('vialPresetLabel').textContent = 'Standard Vial Strengths:';
+      }
+
+      // Vial Unit Badge
+      document.getElementById('vialUnitBadge').textContent = state.vialUnit;
+
+      // Toggle Dose Unit Controls (IU vs mg/mcg)
+      const toggleWrapper = document.getElementById('doseUnitToggleWrapper');
+      const iuIndicator = document.getElementById('doseUnitIuIndicator');
+
+      if (state.vialUnit === 'iu') {
+        toggleWrapper.classList.add('hidden');
+        iuIndicator.classList.remove('hidden');
+        state.doseUnit = 'iu';
+      } else {
+        toggleWrapper.classList.remove('hidden');
+        iuIndicator.classList.add('hidden');
+        if (state.doseUnit === 'iu') state.doseUnit = 'mcg';
+        updateDoseToggleButtons();
+      }
+
+      document.getElementById('doseInputUnitBadge').textContent = state.doseUnit;
+      document.getElementById('dosePresetHintLabel').textContent = `Quick Dose Presets (${state.doseUnit}):`;
+
+      renderAllPresetPills();
+    }
+
+    function updateDoseToggleButtons() {
+      const btnMcg = document.getElementById('btnUnitMcg');
+      const btnMg = document.getElementById('btnUnitMg');
+      if (state.doseUnit === 'mcg') {
+        btnMcg.className = 'px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer bg-gold text-obsidian shadow-sm';
+        btnMg.className = 'px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer text-zinc-400 hover:text-white';
+      } else {
+        btnMg.className = 'px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer bg-gold text-obsidian shadow-sm';
+        btnMcg.className = 'px-3.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer text-zinc-400 hover:text-white';
+      }
+    }
+
+    // Render Preset Buttons for Vial, Water, and Dose
+    function renderAllPresetPills() {
+      // 1. Vial Presets
+      const strengths = state.selectedCompound ? state.selectedCompound.strengths : STANDARD_VIAL_PRESETS;
+      document.getElementById('vialPresetsContainer').innerHTML = strengths.map(val => {
+        const active = parseFloat(state.vialStrength) === val;
+        return `
+          <button type="button" onclick="applyVialPreset(${val})"
+            class="px-2.5 py-1 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer border ${
+              active
+                ? 'bg-gold/20 border-gold text-gold-light font-semibold'
+                : 'bg-obsidian border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white'
+            }">
+            ${val}${state.vialUnit}
+          </button>
+        `;
+      }).join('');
+
+      // 2. Water Presets
+      document.getElementById('waterPresetsContainer').innerHTML = WATER_PRESETS.map(val => {
+        const active = parseFloat(state.waterMl) === val;
+        return `
+          <button type="button" onclick="applyWaterPreset(${val})"
+            class="px-2.5 py-1 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer border ${
+              active
+                ? 'bg-gold/20 border-gold text-gold-light font-semibold'
+                : 'bg-obsidian border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white'
+            }">
+            ${val}mL
+          </button>
+        `;
+      }).join('');
+
+      // 3. Dose Presets
+      let doseList = DOSE_PRESETS_MCG;
+      if (state.doseUnit === 'mg') doseList = DOSE_PRESETS_MG;
+      if (state.doseUnit === 'iu') doseList = DOSE_PRESETS_IU;
+
+      document.getElementById('dosePresetsContainer').innerHTML = doseList.map(val => {
+        const active = parseFloat(state.doseValue) === val;
+        return `
+          <button type="button" onclick="applyDosePreset(${val})"
+            class="px-2.5 py-1 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer border ${
+              active
+                ? 'bg-gold/20 border-gold text-gold-light font-semibold'
+                : 'bg-obsidian border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white'
+            }">
+            ${val}${state.doseUnit}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function applyVialPreset(val) {
+      state.vialStrength = val;
+      document.getElementById('vialStrengthInput').value = val;
+      renderAllPresetPills();
+      calculate();
+    }
+
+    function applyWaterPreset(ml) {
+      state.waterMl = ml;
+      document.getElementById('waterMlInput').value = ml;
+      renderAllPresetPills();
+      calculate();
+    }
+
+    function applyDosePreset(val) {
+      state.doseValue = val;
+      document.getElementById('doseInput').value = val;
+      renderAllPresetPills();
+      calculate();
+    }
+
+    // Switch Between mcg and mg
+    function switchDoseUnit(newUnit) {
+      if (state.vialUnit === 'iu' || state.doseUnit === newUnit) return;
+
+      const currentVal = parseFloat(document.getElementById('doseInput').value) || 0;
+      let converted = currentVal;
+
+      if (newUnit === 'mg' && state.doseUnit === 'mcg') {
+        converted = parseFloat((currentVal / 1000).toPrecision(6));
+      } else if (newUnit === 'mcg' && state.doseUnit === 'mg') {
+        converted = parseFloat((currentVal * 1000).toPrecision(6));
+      }
+
+      state.doseUnit = newUnit;
+      state.doseValue = converted;
+      document.getElementById('doseInput').value = converted;
+      document.getElementById('doseInputUnitBadge').textContent = newUnit;
+      document.getElementById('dosePresetHintLabel').textContent = `Quick Dose Presets (${newUnit}):`;
+
+      updateDoseToggleButtons();
+      renderAllPresetPills();
+      calculate();
+    }
+
+    // Syringe Capacity Selection
+    function setSyringe(ml) {
+      state.syringeMl = ml;
+
+      document.querySelectorAll('.syringe-card').forEach(card => {
+        const cardMl = parseFloat(card.getAttribute('data-syringe'));
+        const t1 = card.querySelector('span:nth-child(1)');
+        const t2 = card.querySelector('span:nth-child(2)');
+        const t3 = card.querySelector('span:nth-child(3)');
+
+        if (cardMl === ml) {
+          card.className = 'syringe-card flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-xl border transition-all duration-200 cursor-pointer bg-gold/10 border-gold shadow-gold-sm';
+          t1.className = 'text-base sm:text-lg font-bold font-mono text-gold';
+          t2.className = 'text-xs text-gold-light mt-0.5 font-medium';
+          if (t3) t3.className = 'text-[10px] text-gold/75 mt-1 hidden sm:inline';
+        } else {
+          card.className = 'syringe-card flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-xl border transition-all duration-200 cursor-pointer bg-obsidian border-zinc-800 hover:border-gold/40';
+          t1.className = 'text-base sm:text-lg font-bold font-mono text-white';
+          t2.className = 'text-xs text-zinc-400 mt-0.5 font-medium';
+          if (t3) t3.className = 'text-[10px] text-zinc-500 mt-1 hidden sm:inline';
+        }
+      });
+
+      document.getElementById('syringeSummaryBadge').textContent = `${ml.toFixed(1)} mL (${Math.round(ml * 100)} IU)`;
+      renderSyringeTicks();
+      calculate();
+    }
+
+    // Render Graduated Tick Marks for 30, 50, or 100 IU Barrel
+    function renderSyringeTicks() {
+      const maxUnits = Math.round(state.syringeMl * 100);
+      const ticksEl = document.getElementById('visualTickMarks');
+      const labelsEl = document.getElementById('visualScaleLabels');
+
+      const step = maxUnits === 100 ? 2 : 1;
+      const majorStep = maxUnits === 30 ? 5 : 10;
+
+      let ticksHtml = '';
+      let labelsHtml = `<span class="absolute top-0 left-0">0</span>`;
+
+      for (let u = step; u <= maxUnits; u += step) {
+        const pct = (u / maxUnits) * 100;
+        const isMajor = u % majorStep === 0;
+        const isMid = !isMajor && (u % (majorStep / 2) === 0);
+
+        let tickStyle = 'h-2.5 bg-zinc-400/50 w-[1px]';
+        if (isMajor) tickStyle = 'h-6 bg-white/95 w-[1.5px]';
+        else if (isMid) tickStyle = 'h-4 bg-zinc-300/75 w-[1px]';
+
+        if (u < maxUnits) {
+          ticksHtml += `<div class="absolute top-0 ${tickStyle}" style="left: ${pct}%;"></div>`;
+        }
+
+        if (isMajor) {
+          const alignClass = u === maxUnits ? '-translate-x-full' : '-translate-x-1/2';
+          labelsHtml += `<span class="absolute top-0 ${alignClass}" style="left: ${pct}%;">${u}</span>`;
+        }
+      }
+
+      ticksEl.innerHTML = ticksHtml;
+      labelsEl.innerHTML = labelsHtml;
+    }
+
+    function onManualInput() {
+      state.vialStrength = parseFloat(document.getElementById('vialStrengthInput').value) || 0;
+      state.waterMl = parseFloat(document.getElementById('waterMlInput').value) || 0;
+      state.doseValue = parseFloat(document.getElementById('doseInput').value) || 0;
+
+      renderAllPresetPills();
+      calculate();
+    }
+
+    // Core Reconstitution & Syringe Calculation
+    function calculate() {
+      const vialVal = state.vialStrength;
+      const waterMl = state.waterMl;
+      const doseVal = state.doseValue;
+      const maxSyringeUnits = state.syringeMl * 100;
+
+      // Update Helper Sub-Badges
+      if (state.vialUnit === 'iu') {
+        document.getElementById('vialTotalSubBadge').textContent = `${vialVal.toLocaleString()} IU total`;
+        document.getElementById('doseConversionHint').textContent = `International Units`;
+      } else {
+        const totalMcg = vialVal * 1000;
+        document.getElementById('vialTotalSubBadge').textContent = `${totalMcg.toLocaleString()} mcg`;
+
+        if (state.doseUnit === 'mcg') {
+          document.getElementById('doseConversionHint').textContent = `= ${(doseVal / 1000).toLocaleString(undefined, { maximumFractionDigits: 4 })} mg`;
+        } else {
+          document.getElementById('doseConversionHint').textContent = `= ${(doseVal * 1000).toLocaleString()} mcg`;
+        }
+      }
+
+      // Guard Invalid / Zero State
+      if (vialVal <= 0 || waterMl <= 0 || doseVal <= 0) {
+        document.getElementById('outUnits').textContent = '0.0';
+        document.getElementById('outVolumeMl').textContent = '0.000 mL';
+        document.getElementById('outTotalDoses').textContent = '0.0 doses';
+        document.getElementById('outConcPrimary').textContent = '0.00';
+        document.getElementById('outConcSecondary').textContent = '0.00';
+        document.getElementById('outFillPct').textContent = '0% filled';
+        document.getElementById('outFormulaStep').textContent = 'Enter positive values';
+        updateSyringeVisual(0, maxSyringeUnits, false);
+        hideOverflowAlert();
+        return;
+      }
+
+      let requiredVolumeMl = 0;
+      let totalDoses = 0;
+
+      if (state.vialUnit === 'iu') {
+        // IU Vial Mode
+        const concIuPerMl = vialVal / waterMl;
+        requiredVolumeMl = doseVal / concIuPerMl;
+        totalDoses = vialVal / doseVal;
+
+        document.getElementById('outConcPrimary').textContent = `${concIuPerMl.toLocaleString(undefined, { maximumFractionDigits: 1 })} IU/mL`;
+        document.getElementById('outConcSecondary').textContent = `${(concIuPerMl / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })} IU/tick`;
+        document.getElementById('outFormulaStep').textContent = `${doseVal} IU ÷ ${Math.round(concIuPerMl)} IU/mL`;
+      } else {
+        // mg / mcg Vial Mode
+        const totalVialMcg = vialVal * 1000;
+        const desiredDoseMcg = state.doseUnit === 'mg' ? doseVal * 1000 : doseVal;
+
+        const concMgPerMl = vialVal / waterMl;
+        const concMcgPerMl = totalVialMcg / waterMl;
+
+        requiredVolumeMl = desiredDoseMcg / concMcgPerMl;
+        totalDoses = totalVialMcg / desiredDoseMcg;
+
+        document.getElementById('outConcPrimary').textContent = `${concMgPerMl.toLocaleString(undefined, { maximumFractionDigits: 2 })} mg/mL`;
+        document.getElementById('outConcSecondary').textContent = `${Math.round(concMcgPerMl).toLocaleString()} mcg/mL`;
+        document.getElementById('outFormulaStep').textContent = `${desiredDoseMcg.toLocaleString()}mcg ÷ ${Math.round(concMcgPerMl).toLocaleString()}mcg/mL`;
+      }
+
+      const requiredUnitsIU = requiredVolumeMl * 100;
+      const fillPct = (requiredUnitsIU / maxSyringeUnits) * 100;
+
+      document.getElementById('outUnits').textContent = requiredUnitsIU.toFixed(1);
+      document.getElementById('outVolumeMl').textContent = `${requiredVolumeMl.toFixed(3)} mL`;
+      document.getElementById('outTotalDoses').textContent = `${totalDoses.toFixed(1)} doses`;
+      document.getElementById('outFillPct').textContent = `${Math.round(fillPct)}% filled`;
+
+      // Capacity Validation
+      const isOverflow = requiredUnitsIU > maxSyringeUnits + 0.001;
+      updateSyringeVisual(requiredUnitsIU, maxSyringeUnits, isOverflow);
+
+      if (isOverflow) {
+        showOverflowAlert(requiredUnitsIU, requiredVolumeMl);
+      } else {
+        hideOverflowAlert();
+      }
+    }
+
+    function updateSyringeVisual(units, maxUnits, isOverflow) {
+      const liquidEl = document.getElementById('visualLiquidBar');
+      const plungerEl = document.getElementById('visualPlungerStopper');
+      const pct = Math.min(Math.max((units / maxUnits) * 100, 0), 100);
+
+      liquidEl.style.width = `${pct}%`;
+      plungerEl.style.left = `calc(${pct}% - 4px)`;
+
+      if (isOverflow) {
+        liquidEl.classList.remove('liquid-gold');
+        liquidEl.classList.add('liquid-crimson');
+      } else {
+        liquidEl.classList.remove('liquid-crimson');
+        liquidEl.classList.add('liquid-gold');
+      }
+    }
+
+    function showOverflowAlert(reqUnits, reqMl) {
+      const alertBox = document.getElementById('overflowAlert');
+      const textEl = document.getElementById('overflowText');
+      const btnEl = document.getElementById('upgradeSyringeBtn');
+      const btnLabel = document.getElementById('upgradeSyringeBtnLabel');
+
+      alertBox.classList.remove('hidden');
+
+      if (reqUnits <= 50) {
+        state.suggestedSyringe = 0.5;
+        textEl.textContent = `Draw requires ${reqUnits.toFixed(1)} Units (${reqMl.toFixed(2)} mL), exceeding your 0.3 mL (30 IU) syringe.`;
+        btnLabel.textContent = 'Switch to 0.5 mL (50 IU) Syringe';
+        btnEl.classList.remove('hidden');
+      } else if (reqUnits <= 100) {
+        state.suggestedSyringe = 1.0;
+        textEl.textContent = `Draw requires ${reqUnits.toFixed(1)} Units (${reqMl.toFixed(2)} mL), exceeding your ${state.syringeMl.toFixed(1)} mL syringe.`;
+        btnLabel.textContent = 'Switch to 1.0 mL (100 IU) Syringe';
+        btnEl.classList.remove('hidden');
+      } else {
+        state.suggestedSyringe = null;
+        textEl.textContent = `Draw requires ${reqUnits.toFixed(1)} Units (${reqMl.toFixed(2)} mL), exceeding a 1.0 mL syringe. Reduce BAC water volume to increase concentration or split into multiple draws.`;
+        btnEl.classList.add('hidden');
+      }
+    }
+
+    function hideOverflowAlert() {
+      document.getElementById('overflowAlert').classList.add('hidden');
+      state.suggestedSyringe = null;
+    }
+
+    function applySuggestedSyringe() {
+      if (state.suggestedSyringe) {
+        setSyringe(state.suggestedSyringe);
+      }
+    }
+
+    function resetCalculator() {
+      state.activeCategory = 'All';
+      state.searchQuery = '';
+      renderCategoryTabs();
+      setSyringe(1.0);
+      selectCompound('BPC-157');
+      state.waterMl = 2;
+      document.getElementById('waterMlInput').value = 2;
+      renderAllPresetPills();
+      calculate();
+    }
+
+    function copyProtocol() {
+      const compName = state.selectedCompound ? state.selectedCompound.name : 'Custom Research Peptide';
+      const units = document.getElementById('outUnits').textContent.trim();
+      const vol = document.getElementById('outVolumeMl').textContent.trim();
+      const conc = document.getElementById('outConcPrimary').textContent.trim();
+      const doses = document.getElementById('outTotalDoses').textContent.trim();
+
+      const summary = [
+        `APEX AMINO — RECONSTITUTION PROTOCOL`,
+        `Compound: ${compName}`,
+        `Vial Strength: ${state.vialStrength} ${state.vialUnit}`,
+        `BAC Water Added: ${state.waterMl} mL`,
+        `Concentration: ${conc}`,
+        `Target Dose: ${state.doseValue} ${state.doseUnit}`,
+        `Syringe Draw: ${units} Units / IU (${vol}) on ${state.syringeMl.toFixed(1)} mL syringe`,
+        `Total Yield: ${doses} per vial`
+      ].join('\n');
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = summary;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+
+      try {
+        document.execCommand('copy');
+        const toast = document.getElementById('copyToast');
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+        }, 2400);
+      } catch (err) {
+        console.error('Clipboard copy failed:', err);
+      }
+      document.body.removeChild(tempArea);
+    }
+  </script>
+</body>
+</html>
